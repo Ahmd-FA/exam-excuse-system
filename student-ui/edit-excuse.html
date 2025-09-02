@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>تعديل عذر - المسؤول</title>
+  <link rel="stylesheet" href="edit-excuse.css" />
+</head>
+<body>
+  <div class="container">
+    <img src="images.jfif" alt="شعار الجامعة" class="logo" />
+    <h2>تعديل عذر</h2>
+
+    <!-- زر الرجوع -->
+    <div class="back-btn">
+      <a href="admin.html">← الرجوع للوحة التحكم</a>
+    </div>
+
+    <form class="excuse-form" method="POST" enctype="multipart/form-data">
+      <div class="form-group">
+        <label>اسم الطالب</label>
+        <input type="text" name="studentName" value=" " required />
+      </div>
+
+      <div class="form-group">
+        <label>الرقم الجامعي</label>
+        <input type="text" name="studentId" value=" " required />
+      </div>
+
+      <div class="form-group">
+        <label>القسم</label>
+        <input type="text" name="department" value=" " required />
+      </div>
+
+      <div class="form-group">
+        <label>اسم المقرر</label>
+        <input type="text" name="courseName" value=" " required />
+      </div>
+
+      <div class="form-group">
+        <label>اسم الدكتور</label>
+        <input type="text" name="instructorName" value="  " required />
+      </div>
+
+      <div class="form-group">
+        <label>سبب العذر</label>
+        <textarea name="reason" rows="3" required>   </textarea>
+      </div>
+
+      <div class="form-group">
+        <label>رفع ملف إثبات جديد (اختياري)</label>
+        <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" />
+      </div>
+
+      <div class="form-group">
+        <label>الحالة</label>
+        <select name="status" required>
+          <option value="pending">قيد المراجعة</option>
+          <option value="accepted" selected>مقبول</option>
+          <option value="rejected">مرفوض</option>
+        </select>
+      </div>
+
+      <button type="submit" class="submit-btn">حفظ التعديلات</button>
+    </form>
+  </div>
+
+  <script>
+// استخراج معرف العذر من الرابط
+function getExcuseIdFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get('id');
+}
+
+const excuseId = getExcuseIdFromUrl();
+if (excuseId) {
+  fetch(`http://localhost:5500/api/excuses/${excuseId}`)
+    .then(res => res.json())
+    .then(data => {
+      document.querySelector('input[name="studentName"]').value = data.studentName || "";
+      document.querySelector('input[name="studentId"]').value = data.studentId || "";
+      document.querySelector('input[name="department"]').value = data.department || "";
+      document.querySelector('input[name="courseName"]').value = data.courseName || "";
+      document.querySelector('input[name="instructorName"]').value = data.instructorName || "";
+      document.querySelector('textarea[name="reason"]').value = data.reason || "";
+      document.querySelector('select[name="status"]').value = data.status || "under review";
+    })
+    .catch(err => {
+      alert("❌ فشل في جلب بيانات العذر");
+      console.error(err);
+    });
+}
+
+// معالجة إرسال النموذج
+const form = document.querySelector('.excuse-form');
+form.addEventListener('submit', function(e) {
+  e.preventDefault();
+  const formData = new FormData(form);
+  fetch(`http://localhost:5500/api/excuses/${excuseId}`, {
+    method: 'PUT',
+    body: formData
+  })
+    .then(res => res.json())
+    .then(result => {
+      if (result.message) {
+        alert("✅ تم حفظ التعديلات بنجاح");
+        window.location.href = "excuses.html";
+      } else {
+        throw new Error(result.error || "فشل التعديل");
+      }
+    })
+    .catch(err => {
+      alert("❌ فشل الاتصال بالخادم");
+      console.error(err);
+    });
+});
+</script>
+</body>
+</html>
+

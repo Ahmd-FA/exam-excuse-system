@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>نموذج رفع العذر</title>
+</head>
+<body>
+  <h2>نموذج رفع العذر</h2>
+  <form action="http://localhost:5050/api/excuses/submit" method="POST" enctype="multipart/form-data">
+    <label>اسم الطالب:</label><br>
+    <input type="text" name="studentName" required><br><br>
+
+    <label>الرقم الجامعي:</label><br>
+    <input type="text" name="studentId" required><br><br>
+
+    <label>القسم:</label><br>
+    <input type="text" name="department" required><br><br>
+
+    <label>اسم المادة:</label><br>
+    <input type="text" name="courseName" required><br><br>
+
+    <label>اسم الدكتور:</label><br>
+    <input type="text" name="instructorName" required><br><br>
+
+    <label>سبب العذر:</label><br>
+    <input type="text" name="reason" required><br><br>
+
+    <label>إرفاق الملف:</label><br>
+    <input type="file" name="file" required><br><br>
+
+    <button type="submit">إرسال</button>
+  </form>
+</body>
+</html>
+
+
+

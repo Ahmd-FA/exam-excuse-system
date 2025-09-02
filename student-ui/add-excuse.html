@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>إضافة عذر يدوي - المسؤول</title>
+  <link rel="stylesheet" href="add-excuse.css" />
+</head>
+<body>
+  <div class="container">
+    <img src="images.jfif" alt="شعار الجامعة" class="logo" />
+    <h2>إضافة عذر يدوي</h2>
+
+    <!-- زر الرجوع -->
+    <div class="back-btn">
+      <a href="admin.html">← الرجوع للوحة التحكم</a>
+    </div>
+
+    <form 
+      class="excuse-form" 
+      method="POST" 
+      enctype="multipart/form-data" 
+      action="http://localhost:5500/api/excuses/submit"
+    >
+      <div class="form-group">
+        <label>اسم الطالب</label>
+        <input type="text" name="studentName" required />
+      </div>
+
+      <div class="form-group">
+        <label>الرقم الجامعي</label>
+        <input type="text" name="studentId" required />
+      </div>
+
+      <div class="form-group">
+        <label>القسم</label>
+        <input type="text" name="department" required />
+      </div>
+
+      <div class="form-group">
+        <label>اسم المقرر</label>
+        <input type="text" name="courseName" required />
+      </div>
+
+      <div class="form-group">
+        <label>اسم الدكتور</label>
+        <input type="text" name="instructorName" required />
+      </div>
+
+      <div class="form-group">
+        <label>سبب العذر</label>
+        <textarea name="reason" rows="3" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>رفع ملف إثبات العذر (PDF / صورة)</label>
+        <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required />
+      </div>
+
+      <div class="form-group">
+        <label>الحالة</label>
+        <select name="status" required>
+          <option value="pending">قيد المراجعة</option>
+          <option value="accepted">مقبول</option>
+          <option value="rejected">مرفوض</option>
+        </select>
+      </div>
+
+      <button type="submit" class="submit-btn">إضافة العذر</button>
+    </form>
+  </div>
+</body>
+</html>

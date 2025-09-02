@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>حذف عذر</title>
+  <link rel="stylesheet" href="delete-excuse.css" />
+</head>
+<body>
+  <div class="container">
+    <img src="images.jfif" alt="شعار الجامعة" class="logo" />
+    <h2>حذف عذر</h2>
+
+    <div class="card">
+      <label>معرّف العذر (ID) :</label>
+      <input id="excuseId" type="text" placeholder="ضع الـ ID هنا" />
+      <div class="actions">
+        <button id="btnDelete" class="danger">حذف</button>
+        <a class="secondary" href="admin.html">← الرجوع</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:5500/api/excuses';
+    const idInput  = document.getElementById('excuseId');
+    const btnDelete = document.getElementById('btnDelete');
+
+    btnDelete.addEventListener('click', async () => {
+      const id = idInput.value.trim();
+      if (!id) return alert('الرجاء إدخال المعرّف');
+
+      if (!confirm('هل أنت متأكد من الحذف؟ لا يمكن التراجع.')) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/${id}`, { method: 'DELETE' });
+        const out = await res.json();
+        if (!res.ok) throw new Error(out?.error || 'فشل الحذف');
+        alert('تم الحذف بنجاح ✅');
+        idInput.value = '';
+      } catch (e) {
+        console.error(e);
+        alert('فشل في الحذف. تأكد من الـ ID ومن عمل السيرفر.');
+      }
+    });
+  </script>
+</body>
+</html>
+

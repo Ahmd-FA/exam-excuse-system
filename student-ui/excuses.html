@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>عرض الأعذار - المسؤول</title>
+  <link rel="stylesheet" href="excuses.css" />
+</head>
+<body>
+  <div class="container">
+    <img src="images.jfif" alt="شعار الجامعة" class="logo" />
+    <h2>قائمة الأعذار المقدمة</h2>
+
+    <div class="back-btn">
+      <a href="admin.html">← الرجوع للوحة التحكم</a>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>إجراءات</th>
+          <th>id</th>
+          <th>اسم الطالب</th>
+          <th>الرقم الجامعي</th>
+          <th>المقرر</th>
+          <th>السبب</th>
+          <th>الملف</th>
+          <th>الحالة</th>
+          <th>إجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- سيتم تعبئة الصفوف تلقائيًا من JavaScript -->
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    async function fetchExcuses() {
+      try {
+        const response = await fetch('http://localhost:5500/api/excuses')
+        const data = await response.json();
+
+        const tbody = document.querySelector("tbody");
+        tbody.innerHTML = "";
+
+        data.forEach(excuse => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>
+              <button class="edit" onclick="editExcuse('${excuse._id}')">تعديل</button>
+              <button class="delete" onclick="deleteExcuse('${excuse._id}')">حذف</button>
+            </td>
+            <td>${excuse._id}</td>
+            <td>${excuse.studentName}</td>
+            <td>${excuse.studentId}</td>
+            <td>${excuse.courseName}</td>
+            <td>${excuse.reason}</td>
+            <td>
+              ${excuse.file ? `<a href="../server/uploads/${excuse.file}" target="_blank">ملف</a>` : "لا يوجد"}
+            </td>
+            <td><span class="status ${excuse.status}">${translateStatus(excuse.status)}</span></td>
+            <td>
+              <button class="approve" onclick="updateStatus('${excuse._id}', 'accepted')">قبول</button>
+              <button class="reject" onclick="updateStatus('${excuse._id}', 'rejected')">رفض</button>
+            </td>
+          `;
+          tbody.appendChild(row);
+        });
+      } catch (err) {
+        console.error("فشل في جلب الأعذار:", err);
+      }
+    }
+
+    function translateStatus(status) {
+      if (status === "accepted") return "مقبول";
+      if (status === "rejected") return "مرفوض";
+      return "قيد المراجعة";
+    }
+
+    async function updateStatus(id, newStatus) {
+      try {
+        const res = await fetch(`http://localhost:5500/api/excuses/${id}/status`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ status: newStatus }),
+        });
+
+        const result = await res.json();
+        if (res.ok) {
+          alert("✅ تم تحديث الحالة بنجاح");
+          fetchExcuses(); // إعادة تحميل الجدول
+        } else {
+          throw new Error(result.message || "فشل التحديث");
+        }
+      } catch (err) {
+        alert("❌ فشل الاتصال بالخادم");
+        console.error(err);
+      }
+    }
+
+    function editExcuse(id) {
+      // انتقل إلى صفحة التعديل مع تمرير معرف العذر في الرابط
+      window.location.href = `edit-excuse.html?id=${id}`;
+    }
+
+    function deleteExcuse(id) {
+      if (!confirm("هل أنت متأكد أنك تريد حذف هذا العذر؟")) return;
+      fetch(`http://localhost:5500/api/excuses/${id}`, {
+        method: "DELETE"
+      })
+        .then(res => res.json())
+        .then(result => {
+          if (result.message) {
+            alert("✅ تم حذف العذر بنجاح");
+            fetchExcuses(); // إعادة تحميل الجدول
+          } else {
+            throw new Error(result.error || "فشل الحذف");
+          }
+        })
+        .catch(err => {
+          alert("❌ فشل الاتصال بالخادم");
+          console.error(err);
+        });
+    }
+
+    fetchExcuses();
+  </script>
+</body>
+</html>
+
+
+
